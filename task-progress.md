@@ -183,3 +183,19 @@
 - Git: 9c2251b st: feature #5 memory-efficiency — 13 ST cases pass, inline check green
 
 ---
+
+### Session 12 — Feature #6 Design (2026-04-26)
+
+**Target Feature**: #6 — Parse reliability (NFR-002)
+- Design: no pre-existing §2.6 — new section to be created
+- SRS section: NFR-002 (L298), FR-009 (L192–199)
+- ATS: §2 NFR-002 row (FUNC, BNDRY, PERF categories)
+- env-guide: skipped (no check_env_guide_approval.py)
+
+**Design Result**:
+- Design: DONE (docs/features/6-parse-reliability-nfr-002.md)
+- Test Inventory: 12 rows (FUNC, BNDRY, PERF), negative ratio 66.7%
+- Interface contracts: no new public API — pure NFR verification on existing IAPI-001
+- Existing Code Reuse: 4 symbols (SessionParser.parse, JsonlReader._read_lines, ParseResult, file_100k fixture pattern)
+- Assumptions: 0
+- current.phase: design → tdd
