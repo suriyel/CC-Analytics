@@ -218,7 +218,8 @@
 
 ### Feature #6: Parse reliability (NFR-002) — PASS
 - Completed: 2026-04-26
-- TDD: green (39 tests)
+- TDD: green ✓
 - Quality Gates: 97.8% line, 88.8% branch
 - Feature-ST: 12 cases, all PASS
-- Environment: library-only, no services to manage
+- Inline Check: PASS (P2: 2/2 methods, T2: 39/39 tests, D3: OK, ATS Category: 3/3, §4: 1 file 0 violations)
+- Git: 8bfc647 st: feature #6 parse-reliability — 12 ST cases pass, inline check green
