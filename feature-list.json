@@ -22,7 +22,10 @@
     "ASM-004: Runtime environment supports file system change notification mechanisms (watchdog/inotify or equivalent) — if not supported, deferred requirement FR-007 will be unavailable"
   ],
   "required_configs": [],
-  "current": null,
+  "current": {
+    "feature_id": 6,
+    "phase": "design"
+  },
   "features": [
     {
       "id": 1,
@@ -35,7 +38,13 @@
       "git_sha": "ed31e35",
       "st_case_path": "docs/test-cases/feature-1-jsonl-parsing-and-message-type-modeling.md",
       "st_case_count": 28,
-      "srs_trace": ["FR-001", "FR-002", "FR-004", "FR-009", "FR-010"],
+      "srs_trace": [
+        "FR-001",
+        "FR-002",
+        "FR-004",
+        "FR-009",
+        "FR-010"
+      ],
       "verification_steps": [
         "Parse a valid .jsonl file with 100 lines — all 100 typed message objects returned",
         "Empty lines between valid JSON are skipped without error",
@@ -74,7 +83,9 @@
       "git_sha": "0e416d3",
       "st_case_path": "docs/test-cases/feature-2-message-tree-construction.md",
       "st_case_count": 22,
-      "srs_trace": ["FR-003"],
+      "srs_trace": [
+        "FR-003"
+      ],
       "verification_steps": [
         "Linear chain A→B→C: traversing from A yields A→B→C",
         "Branch point: B and C both with parentUuid=A → A has children [B, C]",
@@ -83,7 +94,9 @@
         "Single root message (no parentUuid) → single node tree with no children",
         "Duplicate UUID: second message overwrites first + warning logged"
       ],
-      "dependencies": [1],
+      "dependencies": [
+        1
+      ],
       "est_loc": 850,
       "loc_band": "ok"
     },
@@ -96,14 +109,18 @@
       "status": "passing",
       "st_case_path": "docs/test-cases/feature-3-incremental-append-parsing.md",
       "st_case_count": 22,
-      "srs_trace": ["FR-008"],
+      "srs_trace": [
+        "FR-008"
+      ],
       "verification_steps": [
         "Previously parsed 100 lines + 5 new lines appended → 105 total, only 5 new lines parsed",
         "No new lines added → 0 new messages, no error",
         "File size decreased or line count mismatch → warning logged + full re-parse triggered",
         "Incremental parse with truncated new lines → FR-009 fault tolerance applied"
       ],
-      "dependencies": [1],
+      "dependencies": [
+        1
+      ],
       "est_loc": 560,
       "loc_band": "ok"
     },
@@ -115,7 +132,9 @@
       "priority": "medium",
       "status": "failing",
       "ui": false,
-      "srs_trace": ["FR-006"],
+      "srs_trace": [
+        "FR-006"
+      ],
       "verification_steps": [
         "subagents/ with 2 valid .jsonl files → 2 SubagentSession linked to main session",
         "No subagents/ folder → no sub-agent parsing, no error",
@@ -123,7 +142,10 @@
         "Nested sub-agent (sub-agent itself has subagents/) → recursively parsed",
         ".meta.json files → SubagentMeta with agentType and description associated"
       ],
-      "dependencies": [1, 2],
+      "dependencies": [
+        1,
+        2
+      ],
       "est_loc": 850,
       "loc_band": "ok"
     },
@@ -138,12 +160,16 @@
       "git_sha": "9c2251b",
       "st_case_path": "docs/test-cases/feature-5-memory-efficiency-nfr-001.md",
       "st_case_count": 13,
-      "srs_trace": ["NFR-001"],
+      "srs_trace": [
+        "NFR-001"
+      ],
       "verification_steps": [
         "tracemalloc measures peak memory <= 1 GB during 100K line parse",
         "Parser does not load entire file content as single string (code review + memory profile)"
       ],
-      "dependencies": [1],
+      "dependencies": [
+        1
+      ],
       "est_loc": 200,
       "loc_band": "small"
     },
@@ -155,12 +181,16 @@
       "priority": "high",
       "status": "failing",
       "ui": false,
-      "srs_trace": ["NFR-002"],
+      "srs_trace": [
+        "NFR-002"
+      ],
       "verification_steps": [
         "Inject 5% truncated lines into 1000-line test file — valid line parse rate >= 99.9%",
         "All complete JSON lines parsed successfully; only truncated lines skipped"
       ],
-      "dependencies": [1],
+      "dependencies": [
+        1
+      ],
       "est_loc": 200,
       "loc_band": "small"
     },
@@ -172,12 +202,19 @@
       "priority": "medium",
       "status": "failing",
       "ui": false,
-      "srs_trace": ["NFR-003"],
+      "srs_trace": [
+        "NFR-003"
+      ],
       "verification_steps": [
         "mypy --strict on src/session_parser/ produces zero errors",
         "All public functions, classes, methods have docstring coverage 100%"
       ],
-      "dependencies": [1, 2, 3, 4],
+      "dependencies": [
+        1,
+        2,
+        3,
+        4
+      ],
       "est_loc": 150,
       "loc_band": "small"
     }
