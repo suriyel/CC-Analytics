@@ -141,3 +141,21 @@
 - Git: 74eba12 st: feature #3 incremental-append-parsing — 22 ST cases pass, inline check green
 
 ---
+
+### Session 9 — Feature #5 Design (2026-04-26)
+
+**Target Feature**: #5 — Memory efficiency (NFR-001)
+- Design: no pre-existing §2.5 — new section created
+- SRS section: NFR-001 (L297), FR-010 (L201–208)
+- ATS: §2 NFR-001 row (PERF category)
+- env-guide: skipped (no check_env_guide_approval.py)
+
+**Design Result**:
+- Design: DONE (docs/features/5-memory-efficiency-nfr-001.md)
+- Test Inventory: 12 rows (FUNC, BNDRY, PERF), negative ratio 58.3%
+- Interface contracts: no new public API — 2 internal method optimizations
+- Existing Code Reuse: 3 symbols (JsonlReader._read_lines, SessionParser.parse, TestT30MemoryEfficiency)
+- Assumptions: 0
+- current.phase: design → tdd
+
+---
