@@ -1,0 +1,175 @@
+{
+  "project": "session-parser",
+  "created": "2026-04-26",
+  "tech_stack": {
+    "language": "python",
+    "test_framework": "pytest",
+    "coverage_tool": "pytest-cov"
+  },
+  "quality_gates": {
+    "line_coverage_min": 90,
+    "branch_coverage_min": 80
+  },
+  "constraints": [
+    "CON-001: Input data must be in Claude Code session JSONL format — parser is designed for this specific format, compatibility with other JSONL formats is not guaranteed",
+    "CON-002: Session files may be actively appended to (live sessions) — parser must not lock them, as Claude Code continuously writes to session files and locking would cause write failures",
+    "CON-003: No technology stack constraints — implementation language and framework chosen by developer for maximum portability and integration flexibility"
+  ],
+  "assumptions": [
+    "ASM-001: Each line in session JSONL files is valid JSON or a truncated JSON being written (last line only) — if line format is completely non-JSON, parser skips all lines and produces many warnings",
+    "ASM-002: Each message uuid field is globally unique and parentUuid accurately references an existing message — if UUIDs duplicate or parentUuid references non-existent messages, the message tree will contain orphan nodes",
+    "ASM-003: Sub-agent session files are in the subagents/ subdirectory of the main session directory with the same filename format as the main session — if subdirectory structure changes, sub-agent recursive parsing will not find sub-session files",
+    "ASM-004: Runtime environment supports file system change notification mechanisms (watchdog/inotify or equivalent) — if not supported, deferred requirement FR-007 will be unavailable"
+  ],
+  "required_configs": [],
+  "current": null,
+  "features": [
+    {
+      "id": 1,
+      "category": "core",
+      "title": "JSONL parsing and message type modeling",
+      "description": "Core parsing pipeline: line-by-line JSONL reading with fault tolerance, type dispatch to typed dataclass models, content block parsing. Covers FR-001 (JSONL session parsing), FR-002a (core message types: user/assistant/system), FR-002b (auxiliary message types: attachment/custom-title/permission-mode/file-history-snapshot/queue-operation/agent-name/last-prompt/unknown), FR-004 (content block parsing: text/thinking/tool_use/tool_result), FR-009 (truncated line fault tolerance), FR-010 (large-scale streaming parse 100K+ lines).",
+      "priority": "high",
+      "status": "failing",
+      "ui": false,
+      "srs_trace": ["FR-001", "FR-002a", "FR-002b", "FR-004", "FR-009", "FR-010"],
+      "verification_steps": [
+        "Parse a valid .jsonl file with 100 lines — all 100 typed message objects returned",
+        "Empty lines between valid JSON are skipped without error",
+        "Line with valid JSON but missing type field parsed as UnknownMessage with warning",
+        "Non-existent file path raises FileNotFoundError",
+        "user message → UserMessage with uuid, parentUuid, timestamp, sessionId, cwd",
+        "assistant message → AssistantMessage with uuid, requestId, content blocks",
+        "system message → SystemMessage with subtype, level, content",
+        "string content in user message preserved as-is",
+        "empty content array in assistant message → 0 blocks, no error",
+        "missing optional fields in system message → None defaults",
+        "All 7 auxiliary types (attachment, custom-title, permission-mode, file-history-snapshot, queue-operation, agent-name, last-prompt) instantiate correctly",
+        "Unknown type → UnknownMessage with raw_type preserved",
+        "text content block → TextContentBlock",
+        "thinking content block → ThinkingContentBlock",
+        "tool_use content block → ToolUseContentBlock with id, name, input",
+        "tool_result content block → ToolResultContentBlock with tool_use_id, content, is_error",
+        "empty content → 0 blocks no error; unknown block type → GenericContentBlock + warning",
+        "Truncated line at position 50 skipped with warning, lines 51+ parsed normally",
+        "Incomplete last line skipped with warning, all preceding lines parsed",
+        "All malformed file → 0 messages, warning per line, no exception",
+        "100K line file parsed successfully with peak memory <= 1 GB"
+      ],
+      "dependencies": [],
+      "est_loc": 5430,
+      "loc_band": "large"
+    },
+    {
+      "id": 2,
+      "category": "core",
+      "title": "Message tree construction",
+      "description": "Build a tree structure from parsed messages linking each message to its parent via parentUuid, supporting linear chains, sidechain branches, and orphan node detection. Covers FR-003.",
+      "priority": "high",
+      "status": "failing",
+      "ui": false,
+      "srs_trace": ["FR-003"],
+      "verification_steps": [
+        "Linear chain A→B→C: traversing from A yields A→B→C",
+        "Branch point: B and C both with parentUuid=A → A has children [B, C]",
+        "Orphan node: parentUuid references non-existent UUID → orphan node + warning",
+        "Empty session (zero messages) → empty tree without error",
+        "Single root message (no parentUuid) → single node tree with no children",
+        "Duplicate UUID: second message overwrites first + warning logged"
+      ],
+      "dependencies": [1],
+      "est_loc": 850,
+      "loc_band": "ok"
+    },
+    {
+      "id": 3,
+      "category": "core",
+      "title": "Incremental append parsing",
+      "description": "Parse only newly appended lines from a previously parsed session file, tracking file offset and line count. Detect non-append modifications and trigger full re-parse. Covers FR-008.",
+      "priority": "high",
+      "status": "failing",
+      "ui": false,
+      "srs_trace": ["FR-008"],
+      "verification_steps": [
+        "Previously parsed 100 lines + 5 new lines appended → 105 total, only 5 new lines parsed",
+        "No new lines added → 0 new messages, no error",
+        "File size decreased or line count mismatch → warning logged + full re-parse triggered",
+        "Incremental parse with truncated new lines → FR-009 fault tolerance applied"
+      ],
+      "dependencies": [1],
+      "est_loc": 560,
+      "loc_band": "ok"
+    },
+    {
+      "id": 4,
+      "category": "core",
+      "title": "Sub-agent recursive parsing",
+      "description": "Detect and parse subagents/ subdirectory of a session directory, recursively parsing each sub-agent session file and associating meta information. Covers FR-006.",
+      "priority": "medium",
+      "status": "failing",
+      "ui": false,
+      "srs_trace": ["FR-006"],
+      "verification_steps": [
+        "subagents/ with 2 valid .jsonl files → 2 SubagentSession linked to main session",
+        "No subagents/ folder → no sub-agent parsing, no error",
+        "subagents/ with corrupted file → skipped with warning, others parsed normally",
+        "Nested sub-agent (sub-agent itself has subagents/) → recursively parsed",
+        ".meta.json files → SubagentMeta with agentType and description associated"
+      ],
+      "dependencies": [1, 2],
+      "est_loc": 850,
+      "loc_band": "ok"
+    },
+    {
+      "id": 5,
+      "category": "non-functional",
+      "title": "Memory efficiency (NFR-001)",
+      "description": "Peak memory usage <= 1 GB when parsing 100K+ line session files. Streaming line-by-line processing must not load entire file into memory as a single string. Measured via tracemalloc.",
+      "priority": "high",
+      "status": "failing",
+      "ui": false,
+      "srs_trace": ["NFR-001"],
+      "verification_steps": [
+        "tracemalloc measures peak memory <= 1 GB during 100K line parse",
+        "Parser does not load entire file content as single string (code review + memory profile)"
+      ],
+      "dependencies": [1],
+      "est_loc": 200,
+      "loc_band": "small"
+    },
+    {
+      "id": 6,
+      "category": "non-functional",
+      "title": "Parse reliability (NFR-002)",
+      "description": "Valid line parse completion rate >= 99.9%. When truncated lines are injected into test files, all valid (complete JSON) lines must be successfully parsed. Measured via fault injection testing.",
+      "priority": "high",
+      "status": "failing",
+      "ui": false,
+      "srs_trace": ["NFR-002"],
+      "verification_steps": [
+        "Inject 5% truncated lines into 1000-line test file — valid line parse rate >= 99.9%",
+        "All complete JSON lines parsed successfully; only truncated lines skipped"
+      ],
+      "dependencies": [1],
+      "est_loc": 200,
+      "loc_band": "small"
+    },
+    {
+      "id": 7,
+      "category": "non-functional",
+      "title": "Type annotation and documentation completeness (NFR-003)",
+      "description": "All public functions, classes, and methods have complete type annotations and docstrings. mypy --strict zero errors. Enforced in CI.",
+      "priority": "medium",
+      "status": "failing",
+      "ui": false,
+      "srs_trace": ["NFR-003"],
+      "verification_steps": [
+        "mypy --strict on src/session_parser/ produces zero errors",
+        "All public functions, classes, methods have docstring coverage 100%"
+      ],
+      "dependencies": [1, 2, 3, 4],
+      "est_loc": 150,
+      "loc_band": "small"
+    }
+  ]
+}

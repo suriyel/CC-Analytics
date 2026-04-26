@@ -1,0 +1,278 @@
+1:# Harness — Design Document
+14:## 1. Design Drivers
+18:### 1.1 功能范围总览
+19:- 50 条 FR，其中 **46 条 active**，4 条延至 v1.1（FR-033b / FR-035b / FR-036 / FR-037，见 deferred backlog）
+20:- 14 个 longtaskforagent skill 必须全部能被 Harness 驱动（FR-047）
+24:### 1.2 Must 级 NFR 阈值（锁定架构）
+27:| NFR-001 | UI 响应 p95 < 500ms | 必须 WebSocket 直推，不轮询 |
+28:| NFR-002 | Stream-json 事件 p95 < 2s | 必须增量解析 + 即推 |
+29:| NFR-003 | context_overflow 自动恢复 ≤ 3 次 | 需 Anomaly + RetryPolicy 模块 |
+30:| NFR-004 | rate_limit 指数退避 ≤ 3 次（30s/120s/300s） | 同上 |
+31:| NFR-005 | 进程崩溃后 ticket 100% 可见且标记 interrupted | 每次状态转换必须同步 WAL 写入 SQLite |
+32:| NFR-006 | 崩溃时仅 `.harness/` + `.harness-workdir/` 有写 | pty 子进程 cwd/env 白名单约束 |
+33:| NFR-007 | FastAPI 仅绑 127.0.0.1 | uvicorn `host="127.0.0.1"` + 启动自检 |
+34:| NFR-008 | API key 仅存 keyring | config.json 仅存服务引用 |
+35:| NFR-009 | `~/.claude/` 零写入 | Adapter env 隔离 + mtime snapshot 断言 |
+37:### 1.3 约束（CON-001..009）
+44:### 1.4 接口需求（驱动 §6.1 External Interfaces）
+47:### 1.5 用户画像
+50:### 1.6 UCD 样式驱动
+53:### 1.7 SRS Open Questions 状态
+58:## 2. Approach Selection
+60:### 2.1 选定方案：**Approach A — asyncio 单进程编排 + 工作线程做 pty 阻塞 I/O**
+69:### 2.2 论证（对照 SRS 约束与 NFR）
+70:1. v1 场景单 workdir 单 run（CON-002、NFR-016、EXC-011）——崩溃隔离收益有限，无需子进程级隔离
+71:2. NFR-001/002 对 UI 响应与流延迟最敏感，asyncio + WebSocket 推送是最短路径
+75:### 2.3 被淘汰方案
+76:- **Approach B（同步线程池）**：WebSocket 并发弱、同步 sqlite 阻塞 UI，NFR-001 风险高
+77:- **Approach C（每 ticket 子进程隔离）**：IPC 序列化延迟叠加伤害 NFR-002；v1 单 run 场景隔离收益小于复杂度
+81:## 3. Architecture
+83:### 3.1 Architecture Overview
+91:- **ToolAdapter** (Protocol) — ClaudeCodeAdapter / OpenCodeAdapter 各实现 6 方法（FR-015）
+100:### 3.2 Logical View
+186:### 3.3 Component Diagram
+210:    UI <-->|IAPI-001 REST + WS| GW
+211:    GW <-->|IAPI-002 CommandBus| ORCH
+212:    ORCH -->|IAPI-003 subprocess JSON| PRI
+213:    ORCH -->|IAPI-004 TicketCommand| SUP
+214:    SUP -->|IAPI-005 Protocol call| TA
+215:    TA -->|IAPI-006 DispatchSpec| PTY
+216:    PTY -->|IFR-001/002 argv + pty| CLI
+217:    PTY -->|IAPI-006 byte_queue| SP
+218:    SP -->|IAPI-008 HILQuestion| HEB
+219:    HEB -->|IAPI-001 WS push| GW
+220:    SP -->|IAPI-009 TicketEvent| PERS
+221:    ORCH -->|IAPI-010 ClassifyReq| CLASS
+223:    PERS <-->|IAPI-011 DAO| DB
+224:    FW -->|IAPI-012 SignalEvent| ORCH
+225:    SM -->|IFR-005 cmd| GIT
+226:    SET <-->|IAPI-014 get/set| KR
+234:### 3.4 Tech Stack Decisions
+239:| Web 框架 | FastAPI | `^0.115` | async 原生 WebSocket（IFR-007）；Pydantic 2 直给 Ticket schema；NFR-001 可达 | Flask（sync 并发差）；Starlette 纯手写 |
+242:| 打包器 | PyInstaller | `^6.10` | FR-049 三平台单文件 | Nuitka（编译慢） |
+243:| SQLite 异步驱动 | aiosqlite | `^0.20` | FR-005 + NFR-005 + asyncio 原生 | sync sqlite3 + run_in_executor |
+244:| HTTP 客户端 | httpx | `^0.27` | IFR-004；async；HTTP/2 | requests；aiohttp |
+245:| PTY (POSIX) | ptyprocess | `^0.7` | FR-008；低层 raw bytes 便于解析器 | pexpect（expect 抽象太厚） |
+247:| 文件观察 | watchdog | `^5.0` | FR-048 跨平台统一 | pyinotify（仅 Linux） |
+248:| 凭证 | keyring | `^25` | IFR-006 + NFR-008；三平台原生 backend | secretstorage（仅 Linux） |
+249:| JSON Schema 验证 | pydantic | `^2.8` | FastAPI 深度绑定；FR-007 字段 schema；FR-023 response schema | dataclasses-json |
+250:| Log | structlog | `^24.4` | 结构化 audit log；NFR-005 便于还原 | stdlib logging |
+260:| Markdown 渲染 | react-markdown | `^9` | FR-033/035 预览 | marked + dompurify |
+261:| 代码高亮 | shiki | `^1.22` | FR-034/041；VSCode 同语法主题对齐 UCD `--color-code-*` | prism-react-renderer |
+262:| Diff 渲染 | react-diff-view | `^3.2` | FR-041 unified + side-by-side 两变体 | diff2html |
+263:| 虚拟滚动 | @tanstack/react-virtual | `^3.10` | FR-034 10k+ 事件 | react-window |
+266:| E2E | Playwright | `^1.48` | NFR-001 验收；chromium 覆盖 pywebview | Cypress |
+275:### 3.5 NFR Alignment Summary（Must NFRs）
+279:| NFR-001 p95 UI 响应 <500ms | WebSocket push 取代轮询；FastAPI async；WebSocket 广播在 asyncio 事件循环中直接从 parser queue 推送 |
+280:| NFR-002 流式 p95 <2s | PTY Worker 读到字节后 `call_soon_threadsafe` 立刻入队；StreamParser 增量解析 JSONL 无缓冲累积；WebSocket 边解析边推 |
+281:| NFR-003 context_overflow 3 次上限 | Classifier + rule-based 双层判定写 `ticket.anomaly.retry_count`；Orchestrator 读阈值 3 则 escalate |
+282:| NFR-004 rate_limit 3 次指数退避 | Orchestrator 的 RetryPolicy 状态机（30s/120s/300s）计数 |
+283:| NFR-005 崩溃后可见 interrupted | aiosqlite 每次状态转换同步 WAL；重启时 Orchestrator 扫 `state in (running, classifying, hil_waiting)` 标 interrupted |
+284:| NFR-006 workdir 写入隔离 | pty 子进程 `cwd=.harness-workdir/<run-id>`；Harness 主进程仅写 `.harness/`；subprocess env 白名单 |
+285:| NFR-007 127.0.0.1 only | uvicorn `host="127.0.0.1"`，`--reload` 禁用；启动自检断言 |
+286:| NFR-008 API key 仅 keyring | 所有 provider key 走 `keyring.set_password(service, user, secret)`；config.json 仅存服务名+用户名引用 |
+287:| NFR-009 不写 ~/.claude | Adapter 构造 argv 时 `--settings <.harness-workdir/<run-id>/.claude/settings.json>`；`HOME` 或 `CLAUDE_CONFIG_DIR` env 覆盖；run 启动前 snapshot mtime，退出时 diff 断言 |
+291:## 4. Feature Integration Specs
+295:### 4.1 F01 · App Shell & Platform Bootstrap
+297:**4.1.1 Overview**：Python 入口、FastAPI 实例、PyWebView 窗口、首次启动向导、`~/.harness/` 初始化、keyring 门面；强制 FastAPI 绑 127.0.0.1。满足 FR-046、FR-050 + NFR-007/008 基线。
+313:| Provides | F07/F08/F15 | IAPI-014 | Settings Manager ↔ keyring | `get_secret(service, user) → str \| None` |
+315:### 4.2 F02 · Persistence Core
+317:**4.2.1 Overview**：SQLite schema（`runs` + `tickets`）、aiosqlite DAO、JSONL append、Ticket 状态机。满足 FR-005/006/007。
+324:- `harness.domain.Ticket` — pydantic aggregate（FR-007 全字段）
+334:| Provides | F03/F04/F06/F09/F11 | IAPI-011 | `TicketRepository.save/get/list_by_run` | `Ticket` |
+335:| Provides | F04/F09 | IAPI-009 | `AuditWriter.append` | `AuditEvent` |
+337:### 4.3 F03 · PTY & ToolAdapter Foundation
+339:**4.3.1 Overview**：跨平台 PTY 包装、ToolAdapter Protocol、ClaudeCodeAdapter 的 argv 构造与 spawn，以及 **FR-013 HIL PoC**（AC：20 次 round-trip ≥95%）。满足 FR-008/013/015/016/018。
+343:- `harness.adapter.DispatchSpec` — pydantic（FR-007 dispatch 字段）
+344:- `harness.adapter.claude.ClaudeCodeAdapter` — 实现 FR-016 全 flag
+357:| Provides | F04/F05/F06 | IAPI-005 | `ToolAdapter.spawn(DispatchSpec) → TicketProcess` | `DispatchSpec`, `TicketProcess` |
+358:| Provides | F04 | IAPI-006 | `PtyWorker.byte_queue` | `asyncio.Queue[bytes]` |
+359:| Provides | F04 | IAPI-007 | `PtyWorker.write(answer_bytes)` | `bytes` |
+360:| Requires | F07 | IAPI-015 | `ModelResolver.resolve(...)` | 见 §6.2 |
+361:| Requires | F10 | IAPI-017 | `EnvironmentIsolator.setup_run(run_id)` | `IsolatedPaths` |
+363:### 4.4 F04 · Stream Parser & HIL Pipeline
+365:**4.4.1 Overview**：增量 JSON-Lines 解析、HIL question 捕获、pty stdin 回写、终止横幅 + HIL 冲突优先 HIL。满足 FR-009/011/014。
+372:- `harness.hil.HilControlDeriver` — FR-010 规则导出 kind
+375:- `harness.stream.BannerConflictArbiter` — FR-014 冲突优先 HIL
+383:| Provides | F06/F09 | IAPI-008 | `StreamParser.events()` async iterator | `StreamEvent` |
+384:| Provides | FE | IAPI-001 | WebSocket `/ws/hil` | `HilQuestion`, `HilAnswerAck` |
+385:| Provides | F02 | IAPI-009 | `AuditWriter.append` | `AuditEvent` |
+386:| Requires | F03 | IAPI-006/007 | PtyWorker | bytes |
+387:| Requires | F02 | IAPI-011 | TicketRepository | `Ticket` |
+389:### 4.5 F05 · OpenCode Adapter
+391:**4.5.1 Overview**：OpenCodeAdapter 实现 Protocol；hooks 配置注入；v1 MCP 完整适配降级。满足 FR-012/017。
+406:| Provides | F06 | IAPI-005 | `ToolAdapter.spawn` | 同 F03 |
+407:| Provides | F04 | IAPI-008 | StreamEvent | 同 F04 |
+408:| Requires | F03 | IAPI-006/007 | PTY | — |
+410:### 4.6 F06 · Run Orchestrator & Phase Router
+412:**4.6.1 Overview**：主循环、phase_route.py 调用、signal file 感知、pause/cancel、14-skill 覆盖、depth ≤2 校验。满足 FR-001/002/003/004/047/048。
+430:| Provides | FE | IAPI-002 | REST `POST /api/runs/start` / `/api/runs/:id/pause` / `/api/runs/:id/cancel` | `RunStartRequest`, `RunStatus` |
+431:| Provides | FE | IAPI-001 | WebSocket `/ws/run/:id` | `RunEvent` |
+432:| Provides | F09 | IAPI-004 | `TicketSupervisor.reenqueue_ticket` | `RetryRequest` |
+433:| Requires | phase_route.py | IAPI-003 | subprocess | `PhaseRouteResult` |
+436:### 4.7 F07 · Model Override Resolver
+438:**4.7.1 Overview**：4 层优先级链（per-ticket > per-skill > run-default > provider-default）。满足 FR-019/020。
+452:| Provides | F03/F05 | IAPI-015 | `ModelResolver.resolve` | `ResolveResult` |
+453:| Provides | F15 | IAPI-002 | REST `GET/PUT /api/settings/model_rules` | `ModelRule[]` |
+454:| Requires | F01 | IAPI-014 | ConfigStore | — |
+456:### 4.8 F08 · Classifier Service
+458:**4.8.1 Overview**：OpenAI-compat HTTP + 强 JSON schema；toggle off 时 rule 降级。满足 FR-021/022/023。
+475:| Provides | F06 | IAPI-010 | `ClassifierService.classify(ticket) → Verdict` | `Verdict` |
+476:| Provides | F15 | IAPI-002 | REST classifier/prompts 子路由 | `ClassifierConfig`, `ClassifierPrompt` |
+477:| Requires | IFR-004 | 外部 | `POST <base_url>/v1/chat/completions` | OpenAI-compat |
+478:| Requires | F01 | IAPI-014 | keyring | api_key |
+480:### 4.9 F09 · Anomaly Recovery & Watchdog
+482:**4.9.1 Overview**：5 类异常识别与恢复 + 上报门槛 + Skip / Force-Abort。满足 FR-024..029。
+498:| Provides | F06 | IAPI-004 | `AnomalyRecovery.decide(ticket)` | `RecoveryDecision` |
+499:| Provides | FE | IAPI-001 | WebSocket `/ws/anomaly` | `AnomalyEvent` |
+500:| Requires | F08 | IAPI-010 | Classifier.classify | `Verdict` |
+501:| Requires | F02 | IAPI-011 | TicketRepository | `Ticket` |
+503:### 4.10 F10 · Environment Isolation & Skills Installer
+505:**4.10.1 Overview**：`.harness-workdir/<run-id>/.claude/` 隔离目录生成 + symlink plugin bundle + `~/.claude/` 零写断言 + Skills 手动 git。满足 FR-043/044/045 + NFR-009。
+521:| Provides | F03/F05/F06 | IAPI-017 | `EnvironmentIsolator.setup_run(run_id)` | `IsolatedPaths` |
+522:| Provides | F15 | IAPI-018 | REST `POST /api/skills/install` / `/pull` | `SkillsInstallRequest` |
+523:| Requires | IFR-005 | 外部 | git subprocess | — |
+525:### 4.11 F11 · Subprocess Integrations (Git Tracker + Validator Runner)
+527:**4.11.1 Overview**：ticket 级 git HEAD 追踪 + validate_*.py subprocess 执行。满足 FR-039/040/042。
+543:| Provides | F06 | IAPI-013 | `GitTracker.begin/end(ticket)` | `GitContext` |
+544:| Provides | F16 | IAPI-002 | REST `GET /api/git/commits`, `GET /api/git/diff/:sha` | `GitCommit[]`, `DiffPayload` |
+545:| Provides | F16 | IAPI-016 | REST `POST /api/validate/:file` | `ValidationReport` |
+546:| Requires | IFR-005 | 外部 | git subprocess | — |
+549:### 4.12 F12 · Frontend Foundation
+570:| Requires | F06/F04/F09 | IAPI-001 | WebSocket | — |
+571:| Requires | 后端各特性 | IAPI-002 | REST | — |
+573:### 4.13 F13 · RunOverview + HILInbox Pages
+575:**4.13.1 Overview**：首页总览（phase stepper + 当前 ticket + Run 指标 + 近期流）+ HIL 待答列表（single/multi/free）。满足 FR-010/030/031 + UCD §4.1/4.2。
+591:| Requires | F06 | IAPI-002 | `GET /api/runs/current`, `POST /api/runs/:id/pause\|cancel` | `RunStatus` |
+592:| Requires | F04 | IAPI-001 | WebSocket `/ws/hil` + `POST /api/hil/:ticket_id/answer` | `HilQuestion`, `HilAnswer` |
+595:### 4.14 F14 · TicketStream Page
+597:**4.14.1 Overview**：3 栏布局（ticket 列表 + event tree + inspector），虚拟滚动 10k+ 事件。满足 FR-034 + UCD §4.5。
+613:| Requires | F02 | IAPI-002 | `GET /api/tickets?run_id=&state=&tool=` | `Ticket[]` |
+614:| Requires | F04 | IAPI-001 | WebSocket `/ws/stream/:ticket_id` | `StreamEvent` |
+617:### 4.15 F15 · SystemSettings + PromptsAndSkills Pages
+619:**4.15.1 Overview**：设置页（5 tab）+ Skills 页（skill tree + markdown 预览 + classifier prompt 编辑 + Plugin 更新 modal）。满足 FR-032/033 + UCD §4.3/4.4。
+632:| Requires | F01 | IAPI-002 | `GET/PUT /api/settings/general` | `GeneralSettings` |
+633:| Requires | F07 | IAPI-002 | `GET/PUT /api/settings/model_rules` | `ModelRule[]` |
+634:| Requires | F08 | IAPI-002 | `GET/PUT /api/settings/classifier`, `GET/PUT /api/prompts/classifier` | `ClassifierConfig`, `ClassifierPrompt` |
+635:| Requires | F10 | IAPI-018 | `GET /api/skills/tree`, `POST /api/skills/install\|pull` | `SkillTree`, `SkillsInstallRequest` |
+637:### 4.16 F16 · DocsAndROI + ProcessFiles + CommitHistory Pages
+639:**4.16.1 Overview**：文档树 + markdown 预览（ROI 按钮 disabled 标 v1.1）、过程文件结构化编辑 + 校验、git commit 列表 + diff viewer。满足 FR-035（v1 subset）/038/041 + UCD §4.6/4.7/4.8。
+653:| Requires | F11 | IAPI-002 | `GET /api/files/tree`, `GET /api/files/read` | `FileTree`, `FileContent` |
+654:| Requires | F11 | IAPI-016 | `POST /api/validate/:file` | `ValidationReport` |
+655:| Requires | F11 | IAPI-002 | `GET /api/git/commits`, `GET /api/git/diff/:sha` | `GitCommit[]`, `DiffPayload` |
+658:### 4.17 F17 · PyInstaller Packaging
+660:**4.17.1 Overview**：三平台（Linux x86_64 / macOS arm64+x86_64 / Windows x86_64）单文件打包；React dist 嵌入；ptyprocess/pywinpty 条件包含。满足 FR-049 + NFR-012/013。
+680:## 5. Data Model
+682:### 5.1 持久化层级
+690:FR-005 明确要求 **ticket 单表**；HIL/异常/classification/git context 全部存 `tickets.payload` JSON1 列。
+692:### 5.2 ER 图
+732:### 5.3 SQLite DDL
+756:-- Ticket 单表（FR-005 硬约束）
+788:### 5.4 Ticket JSON1 Payload（pydantic）
+893:### 5.5 文件型存储约定
+897:| `<workdir>/.harness/tickets.sqlite3` | 主库 | 每 ticket 状态变化 | 永久（NFR-017 主列表 20 run） |
+905:| Platform keyring | LLM provider API key | 设置变更 | 永久（NFR-008） |
+907:### 5.6 Audit Log 行 Schema
+924:## 6. API / Interface Design
+926:### 6.1 External Interfaces
+928:追溯 SRS §6 IFR-001..007。
+930:#### 6.1.1 IFR-001 · Claude Code CLI
+934:**调用形式**（FR-008/016）：
+947:**隔离 env**（NFR-009/FR-043）：`CLAUDE_CONFIG_DIR=<isolated>/.claude` 或 `HOME=<isolated>`（OQ-D2 待 PoC 决定）；白名单透传 `PATH / PYTHONPATH / SHELL / LANG / USER / LOGNAME / TERM`。
+953:- `claude auth login` 未完成 → CLI stderr → `skill_error`（FR-046 错误路径）
+958:#### 6.1.2 IFR-002 · OpenCode CLI
+962:**调用形式**（FR-017）：`opencode [--model <alias>] [--agent <name>]`
+980:#### 6.1.3 IFR-003 · `scripts/phase_route.py` subprocess
+989:- exit ≠ 0 → Orchestrator 暂停 run，UI 显示 stderr（FR-002 AC）
+994:#### 6.1.4 IFR-004 · OpenAI-compatible HTTP（Classifier）
+1040:#### 6.1.5 IFR-005 · git CLI subprocess
+1048:| 合法性检查 | `git status --porcelain` | F06（FR-001 错误路径） |
+1055:**故障模式**：非 git repo → exit 128 → `RunStartError` 透传 FR-001 错误路径；clone/pull 失败 → `/api/skills/install` 409 + stderr tail。
+1057:#### 6.1.6 IFR-006 · Platform keyring
+1070:#### 6.1.7 IFR-007 · WebSocket (FastAPI → React)
+1072:见 §6.2 频道表。本接口**同进程内 127.0.0.1**，无公网；无 JWT/CSRF（NFR-007/CON-006）。
+1076:### 6.2 Internal API Contracts
+1080:#### 6.2.1 契约总表
+1084:| **IAPI-001** | FastAPI Gateway | React UI | WebSocket multi-channel | `SubscribeMsg` | `WsEvent` union | close 1008/1011 |
+1085:| **IAPI-002** | FastAPI Gateway | React UI | REST（详 §6.2.2） | 各 route | 各 route | 400/404/409/500 |
+1086:| **IAPI-003** | Orchestrator | `scripts/phase_route.py` | `subprocess.exec([...])` | — | stdout `PhaseRouteResult` JSON | exit≠0 → `PhaseRouteError` |
+1087:| **IAPI-004** | Orchestrator | TicketSupervisor | in-proc asyncio | `TicketCommand` | `TicketOutcome` async | `TicketError` |
+1088:| **IAPI-005** | Supervisor | ToolAdapter | Python Protocol | `DispatchSpec` | `TicketProcess` | `SpawnError`, `AdapterError` |
+1089:| **IAPI-006** | ToolAdapter | PtyWorker | Protocol | `DispatchSpec` | `PtyHandle { byte_queue, pid, write }` | `PtyError` |
+1090:| **IAPI-007** | HilWriteback | PtyWorker | method | `bytes` | None | `PtyClosedError` |
+1091:| **IAPI-008** | StreamParser | Orchestrator/HilEventBus/WS | async iterator | — | `StreamEvent` union | — |
+1092:| **IAPI-009** | AuditWriter | StreamParser/Anomaly/Supervisor | method | `AuditEvent` | None | `IoError`（降级 stderr） |
+1093:| **IAPI-010** | Classifier | Orchestrator/Anomaly | async method | `ClassifyRequest` | `Verdict` | `ClassifierHttpError`（rule 降级后抛） |
+1094:| **IAPI-011** | TicketRepository | 所有后端 | DAO | `Ticket \| partial` | `Ticket \| None \| list[Ticket]` | `DaoError` |
+1095:| **IAPI-012** | FileWatcher | Orchestrator | asyncio.Queue | — | `SignalEvent` | — |
+1096:| **IAPI-013** | GitTracker | Orchestrator/UI | method | `run_id \| ticket_id` | `GitContext \| GitCommit[] \| DiffPayload` | `GitError` |
+1097:| **IAPI-014** | Settings+KeyringGateway | app-wide | method | `(service, user)` | `str \| None` | `KeyringError` |
+1098:| **IAPI-015** | ModelResolver | ToolAdapter | method | `ModelOverrideContext` | `ResolveResult` | — |
+1099:| **IAPI-016** | ValidatorRunner | UI | REST `POST /api/validate/:file` | `ValidateRequest` | `ValidationReport` | 400/500 |
+1100:| **IAPI-017** | EnvironmentIsolator | Adapter/Orchestrator | method | `run_id` | `IsolatedPaths` | `EnvError` |
+1101:| **IAPI-018** | SkillsInstaller | UI | REST `POST /api/skills/{install\|pull}` | `SkillsInstallRequest` | `SkillsInstallResult` | 400/409/500 |
+1102:| **IAPI-019** | RunControlBus | UI | REST + WS | `RunControlCommand` | `RunControlAck` | 404/409 |
+1104:#### 6.2.2 REST 路由表（IAPI-002 展开）
+1138:#### 6.2.3 WebSocket 频道（IAPI-001 展开）
+1149:#### 6.2.4 Schema Definitions（pydantic v2 节选）
+1152:# ===== Phase route =====
+1162:# ===== Run control =====
+1188:# ===== Ticket supervisor =====
+1207:# ===== Stream =====
+1215:# ===== HIL =====
+1230:# ===== Classify =====
+1245:# ===== Anomaly =====
+1257:# ===== Model resolver =====
+1268:# ===== Validator =====
+1286:# ===== Environment =====
+1293:# ===== Skills =====
+1304:# ===== Git =====
+1328:# ===== Signal =====
+1336:# ===== File tree =====
+1354:# ===== Settings =====
+1384:#### 6.2.5 错误码规范
+1398:## 7. UI/UX Approach
+1407:- **ROI 按钮占位**：v1 渲染 disabled + tooltip "v1.1 规划中"（对齐 deferred backlog DFR-002/003/004）
+1413:## 8. Third-Party Dependencies
+1415:### 8.1 Python 后端
+1440:### 8.2 前端
+1471:### 8.3 版本约束
+1478:### 8.4 依赖图（核心）
+1511:## 9. Testing Strategy
+1515:### 9.1 测试类型
+1523:### 9.2 覆盖率目标
+1528:### 9.3 Chrome DevTools MCP（UI 特性）
+1533:### 9.4 SRS 可追溯性（RTM）
+1538:## 10. Deployment / Infrastructure
+1542:### 10.1 分发
+1547:### 10.2 用户环境前提
+1554:### 10.3 发布流程
+1561:## 11. Development Plan
+1563:### 11.1 Milestones
+1570:| **M4 Polish & Release** | S13-S14 | F17 + NFR 审计 | 三平台 PyInstaller 二进制在干净 VM 成功；NFR-001/005/007/008/009 审计通过 |
+1572:### 11.2 Task Decomposition & Priority
+1578:| P0 | **F01 · App Shell & Platform Bootstrap** | FR-046, FR-050 | — | M1 | no | 所有后端的出厂前提；NFR-007/008 基线 |
+1579:| P0 | **F02 · Persistence Core** | FR-005, FR-006, FR-007 | F01 | M1 | no | 所有 ticket 生命周期依赖 |
+1580:| P0 | **F10 · Environment Isolation & Skills Installer** | FR-043, FR-044, FR-045 | F01 | M1 | no | F03 需 IsolatedPaths；NFR-009 实施点 |
+1581:| P0 | **F03 · PTY & ToolAdapter Foundation** | FR-008, FR-013, FR-015, FR-016, FR-018 | F02, F10 | M1 | no | 含 HIL PoC gating（不过则冻结 v1） |
+1582:| P0 | **F04 · Stream Parser & HIL Pipeline** | FR-009, FR-011, FR-014 | F02, F03 | M1 | no | HIL 核心回路 |
+1583:| P1 | **F05 · OpenCode Adapter** | FR-012, FR-017 | F03, F04 | M2 | no | 双工具并行；hooks 独立 |
+1584:| P1 | **F07 · Model Override Resolver** | FR-019, FR-020 | F01 | M2 | no | F03 构造 DispatchSpec 时调 |
+1585:| P1 | **F08 · Classifier Service** | FR-021, FR-022, FR-023 | F01 | M2 | no | F09 统一走；可 toggle off |
+1586:| P1 | **F09 · Anomaly Recovery & Watchdog** | FR-024, FR-025, FR-026, FR-027, FR-028, FR-029 | F02, F08 | M2 | no | NFR-003/004 实施点 |
+1587:| P1 | **F11 · Subprocess Integrations (git + validators)** | FR-039, FR-040, FR-042 | F01, F02 | M2 | no | F16 三页面依赖 |
+1588:| P1 | **F06 · Run Orchestrator & Phase Router** | FR-001, FR-002, FR-003, FR-004, FR-047, FR-048 | F02, F03, F04, F05, F07, F08, F09, F10 | M2 | no | 主控；收敛所有前置 |
+1589:| P1 | **F12 · Frontend Foundation** | UCD §3.1-3.14 + 间接 FR-010/030-035/038/041 | F01 | M3 | yes | 所有页面母板 |
+1590:| P1 | **F13 · RunOverview + HILInbox Pages** | FR-010, FR-030, FR-031 | F04, F06, F12 | M3 | yes | 首屏 + HIL 核心闭环 |
+1591:| P2 | **F14 · TicketStream Page** | FR-034 | F02, F04, F12 | M3 | yes | 排障入口；虚拟滚动 |
+1592:| P2 | **F15 · SystemSettings + PromptsAndSkills Pages** | FR-032, FR-033 | F01, F07, F08, F10, F12 | M3 | yes | 配置 + skill 树 |
+1593:| P2 | **F16 · DocsAndROI + ProcessFiles + CommitHistory Pages** | FR-035, FR-038, FR-041 | F02, F11, F12 | M3 | yes | 文档 + 过程文件 + diff |
+1594:| P3 | **F17 · PyInstaller Packaging** | FR-049 | F01..F16 | M4 | no | 最末；NFR-012/013 验证 |
+1596:### 11.3 Dependency Chain
+1679:**HIL PoC gate**：F03 出厂前必须 20 次 HIL round-trip ≥ 95% 成功率（FR-013）；若不达标，冻结 F04–F17 并让用户重评 SRS ASM-003。
+1681:### 11.4 Risk & Mitigation
+1690:| SQLite 单文件积累 > 1GB 影响查询 | Low | Low | NFR-017 主列表 20 run 上限 + archived 迁 `.harness/archive/` |
+1692:| FR-014 终止横幅 + HIL 冲突误判 | Medium | Low | F04 BannerConflictArbiter 单测集 ≥10 条 fixture |
+1696:## 12. Open Questions / Risks
+1699:- **OQ-D2**（延 F03 PoC 决定）：`CLAUDE_CONFIG_DIR` env 是否被 Claude Code CLI 所有版本尊重？若否，F10 需用 `HOME=<isolated>` 全量重定向（影响 NFR-009 断言方式）
+1704:## 13. Codebase Conventions & Constraints
