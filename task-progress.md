@@ -211,3 +211,14 @@
 - Design alignment: §4=matches, §6=matches, §8=matches; drift=none
 - Quality Gates: PASS (line 97.8%, branch 88.8%, srs_trace 1/1 covered)
 - current.phase: tdd → st
+
+### Session 14 — Feature #6 ST (2026-04-26)
+
+**Target Feature**: #6 — Parse reliability (NFR-002)
+
+### Feature #6: Parse reliability (NFR-002) — PASS
+- Completed: 2026-04-26
+- TDD: green (39 tests)
+- Quality Gates: 97.8% line, 88.8% branch
+- Feature-ST: 12 cases, all PASS
+- Environment: library-only, no services to manage
