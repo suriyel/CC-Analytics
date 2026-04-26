@@ -4,6 +4,7 @@
 
 ### Added
 - Feature #1: JSONL parsing and message type modeling — core parsing pipeline with 11 message types, 5 content block types, streaming reader, fault tolerance (28 ST cases, 103 UT, 96%/85% coverage)
+- Feature #2: Message tree construction — build tree from parsed messages via parentUuid, supporting linear chains, sidechain branches, orphan detection, duplicate UUID handling (22 ST cases, 63 UT, 97%/97% coverage)
 - Initial project scaffold
 
 ### Changed

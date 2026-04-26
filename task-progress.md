@@ -85,5 +85,17 @@
 - Quality: line=97%, branch=97%, srs_trace_coverage=OK (FR-003 covered)
 - current.phase: tdd → st
 
+### Session 5 — Feature #2 ST (2026-04-26)
+
+**Target Feature**: #2 — Message tree construction
+
+### Feature #2: Message tree construction — PASS
+- Completed: 2026-04-26
+- TDD: green ✓
+- Quality Gates: 97% line, 97% branch
+- Feature-ST: 22 cases, all PASS
+- Inline Check: PASS (P2: 1/1 methods, T2: 17/17 tests, D3: OK, ATS Category: 5/5, §4: 0 violations)
+- Git: 0e416d3 st: feature #2 message-tree — 22 ST cases pass, inline check green
+
 ---
 
