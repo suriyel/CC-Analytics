@@ -199,3 +199,15 @@
 - Existing Code Reuse: 4 symbols (SessionParser.parse, JsonlReader._read_lines, ParseResult, file_100k fixture pattern)
 - Assumptions: 0
 - current.phase: design → tdd
+
+### Session 13 — Feature #6 TDD (2026-04-26)
+
+**Target Feature**: #6 — Parse reliability (NFR-002)
+
+**TDD Result**:
+- Red: 39 tests written, categories=FUNC/happy(R1,R2,R3,R12)+error(R4,R5), BNDRY/edge(R6-R10), PERF/reliability(R11), negative_ratio=0.692; all PASSED (pure NFR verification — implementation from Feature #1)
+- Green: 39 tests PASS (pure NFR verification — no new production code, tests validate existing parser resilience)
+- Refactor: 39 tests still green; full regression 373 passed
+- Design alignment: §4=matches, §6=matches, §8=matches; drift=none
+- Quality Gates: PASS (line 97.8%, branch 88.8%, srs_trace 1/1 covered)
+- current.phase: tdd → st

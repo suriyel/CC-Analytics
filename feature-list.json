@@ -24,7 +24,7 @@
   "required_configs": [],
   "current": {
     "feature_id": 6,
-    "phase": "tdd"
+    "phase": "st"
   },
   "features": [
     {
