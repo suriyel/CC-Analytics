@@ -99,3 +99,22 @@
 
 ---
 
+### Session 6 — Feature #3 Design (2026-04-26)
+
+**Target Feature**: #3 — Incremental append parsing (FR-008)
+- Design §2.3: lines 158–179 of docs/plans/2026-04-26-session-parser-design.md
+- SRS section: FR-008 (L183–191)
+- ATS: §2 FR-008 rows (L46–48, L59)
+- env-guide: skipped (no check_env_guide_approval.py)
+
+**Design Result**:
+- Design: DONE (docs/features/3-incremental-append-parsing.md)
+- Test Inventory: 22 rows (FUNC, BNDRY, PERF)
+- Negative test ratio: 40.9%
+- Interface contracts: IAPI-002 (Provider), IAPI-003 (Consumer)
+- Existing Code Reuse: 5 symbols from Feature #1
+- Assumptions: 0
+- current.phase: design → tdd
+
+
+
