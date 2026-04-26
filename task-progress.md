@@ -57,3 +57,21 @@
 
 ---
 
+### Session 3 — Feature #2 Design (2026-04-26)
+
+**Target Feature**: #2 — Message tree construction (FR-003)
+- Design §2.2: lines 134–156 of docs/plans/2026-04-26-session-parser-design.md
+- SRS section: FR-003 (L148–159)
+- ATS: §2 FR-003 row
+- env-guide: skipped (exit 2)
+
+**Design Result**:
+- Design: DONE (docs/features/2-message-tree-construction.md)
+- Test Inventory: 17 rows (FUNC, BNDRY), negative ratio 70%
+- Interface contracts: IAPI-005 (Provider), IAPI-004 (Consumer)
+- Existing Code Reuse: 3 symbols from Feature #1
+- Assumptions: 0
+- current.phase: design → tdd
+
+---
+
