@@ -22,7 +22,7 @@
     "ASM-004: Runtime environment supports file system change notification mechanisms (watchdog/inotify or equivalent) — if not supported, deferred requirement FR-007 will be unavailable"
   ],
   "required_configs": [],
-  "current": null,
+  "current": {"feature_id": 1, "phase": "design"},
   "features": [
     {
       "id": 1,
@@ -32,7 +32,7 @@
       "priority": "high",
       "status": "failing",
       "ui": false,
-      "srs_trace": ["FR-001", "FR-002a", "FR-002b", "FR-004", "FR-009", "FR-010"],
+      "srs_trace": ["FR-001", "FR-002", "FR-004", "FR-009", "FR-010"],
       "verification_steps": [
         "Parse a valid .jsonl file with 100 lines — all 100 typed message objects returned",
         "Empty lines between valid JSON are skipped without error",
