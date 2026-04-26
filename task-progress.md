@@ -73,5 +73,17 @@
 - Assumptions: 0
 - current.phase: design → tdd
 
+### Session 4 — Feature #2 TDD (2026-04-26)
+
+**Target Feature**: #2 — Message tree construction
+
+**TDD Result**:
+- Red: 63 tests written, categories=FUNC/happy(22), FUNC/error(8), FUNC/boundary(26), BNDRY/edge(7), negative_ratio=0.65, all FAILED
+- Green: 63 tests PASS after minimal implementation (tree.py); full regression 166 passed
+- Design alignment: §4=matches, §6=matches, §8=matches; drift=none
+- Refactor: mypy --strict 0 violations; extracted _classify_message helper, defaultdict children; 166 tests still green
+- Quality: line=97%, branch=97%, srs_trace_coverage=OK (FR-003 covered)
+- current.phase: tdd → st
+
 ---
 
