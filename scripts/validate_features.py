@@ -27,7 +27,7 @@ import sys
 
 
 REQUIRED_FIELDS = {"id", "category", "title", "description", "priority", "status"}
-SRS_TRACE_PATTERN = re.compile(r"^(?:FR|NFR|IFR)-\d{3}[a-z]?$")
+SRS_TRACE_PATTERN = re.compile(r"^(?:FR|NFR|IFR)-\d{3}$")
 VALID_STATUSES = {"failing", "passing"}
 VALID_PHASES = {"design", "tdd", "st"}
 VALID_PRIORITIES = {"high", "medium", "low"}
