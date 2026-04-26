@@ -286,3 +286,20 @@
 - Existing Code Reuse: 3 symbols (ast.parse/walk/get_docstring, mypy.ini, __future__ annotations)
 - Assumptions: 0
 - current.phase: design → tdd
+
+### Session 18 — Feature #7 TDD (2026-04-27)
+
+**Target Feature**: #7 — Type annotation and documentation completeness (NFR-003)
+- Design: docs/features/7-type-annotation-and-documentation-comple.md
+- SRS section: NFR-003 (L299)
+- ATS: §2 NFR-003 row (FUNC+BNDRY categories)
+- env-guide: skipped (no check_env_guide_approval.py)
+- Smoke test: 426 tests PASSED
+
+**TDD Result**:
+- Red: 19 tests written, categories=FUNC/happy(7)+error(3)+BNDRY/edge(5)+mypy-per-module(6 parametrized), negative_ratio=53.8%, 9 FAILED (missing script)
+- Green: 445 tests PASS after minimal implementation (scripts/check_docstring_coverage.py); full regression 445 passed
+- Design alignment: §4=matches, §6=matches, §8=matches; drift=none
+- Refactor: mypy --strict 0 violations; refactored _collect_public_nodes returning AST nodes; 445 tests still green
+- Quality: line=96%, branch=91%, srs_trace_coverage=OK (NFR-003 covered)
+- current.phase: tdd → st
