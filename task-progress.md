@@ -303,3 +303,13 @@
 - Refactor: mypy --strict 0 violations; refactored _collect_public_nodes returning AST nodes; 445 tests still green
 - Quality: line=96%, branch=91%, srs_trace_coverage=OK (NFR-003 covered)
 - current.phase: tdd → st
+
+---
+
+### Feature #7: Type annotation and documentation completeness (NFR-003) — PASS
+- Completed: 2026-04-27
+- TDD: green ✓
+- Quality Gates: 96% line, 91% branch
+- Feature-ST: 39 cases, all PASS
+- Inline Check: PASS (P2: 2/2 methods, T2: 13/13 tests, D3: OK, ATS Category: OK, §4: 2 files 0 violations)
+- Git: 03fca7e st: feature #7 type-annotation-docs — 39 ST cases pass, inline check green

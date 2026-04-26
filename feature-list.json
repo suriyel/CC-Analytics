@@ -22,10 +22,7 @@
     "ASM-004: Runtime environment supports file system change notification mechanisms (watchdog/inotify or equivalent) \u2014 if not supported, deferred requirement FR-007 will be unavailable"
   ],
   "required_configs": [],
-  "current": {
-    "feature_id": 7,
-    "phase": "st"
-  },
+  "current": null,
   "features": [
     {
       "id": 1,
@@ -206,8 +203,11 @@
       "title": "Type annotation and documentation completeness (NFR-003)",
       "description": "All public functions, classes, and methods have complete type annotations and docstrings. mypy --strict zero errors. Enforced in CI.",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "ui": false,
+      "git_sha": "03fca7e",
+      "st_case_path": "docs/test-cases/feature-7-type-annotation-and-documentation-comple.md",
+      "st_case_count": 39,
       "srs_trace": [
         "NFR-003"
       ],
