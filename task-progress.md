@@ -35,3 +35,15 @@
 - Assumptions: 0
 - current.phase: design → tdd
 
+### Session 2 — Feature #1 TDD (2026-04-26)
+
+**Target Feature**: #1 — JSONL parsing and message type modeling
+
+**TDD Result**:
+- Red: 103 tests written (38 test inventory rows, negative_ratio=38.8%, all FAILED)
+- Green: 103 tests PASS after minimal implementation (models.py, reader.py, parser.py, __init__.py)
+- Refactor: mypy --strict 0 violations; 103 tests still green
+- Design alignment: §4 matches, §6 matches, §8 matches; drift=none
+- Quality: line=96%, branch=85%, srs_trace_coverage=OK (FR-001/FR-002/FR-004/FR-009/FR-010 all covered)
+- current.phase: tdd → st
+

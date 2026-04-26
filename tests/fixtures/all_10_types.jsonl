@@ -1,0 +1,10 @@
+{"type":"user","uuid":"u-min","parentUuid":null,"timestamp":"2026-01-01T00:00:00Z","sessionId":"s1","message":{"role":"user","content":"hi"}}
+{"type":"assistant","uuid":"a-min","parentUuid":null,"timestamp":"2026-01-01T00:00:01Z","sessionId":"s1","message":{"role":"assistant","content":[]}}
+{"type":"system","uuid":"sys-min","parentUuid":null,"timestamp":"2026-01-01T00:00:02Z","sessionId":"s1"}
+{"type":"attachment","uuid":"att-min","parentUuid":null,"timestamp":"2026-01-01T00:00:03Z","sessionId":"s1","attachment":{"name":"f.txt"}}
+{"type":"custom-title","uuid":"ct-min","parentUuid":null,"timestamp":"2026-01-01T00:00:04Z","sessionId":"s1","customTitle":"Title"}
+{"type":"permission-mode","uuid":"pm-min","parentUuid":null,"timestamp":"2026-01-01T00:00:05Z","sessionId":"s1","permissionMode":"ask"}
+{"type":"file-history-snapshot","uuid":"fhs-min","parentUuid":null,"timestamp":"2026-01-01T00:00:06Z","sessionId":"s1","snapshot":{"files":[]},"isSnapshotUpdate":false}
+{"type":"queue-operation","uuid":"qo-min","parentUuid":null,"timestamp":"2026-01-01T00:00:07Z","sessionId":"s1","operation":"clear","content":{}}
+{"type":"agent-name","uuid":"an-min","parentUuid":null,"timestamp":"2026-01-01T00:00:08Z","sessionId":"s1","agentName":"Bot"}
+{"type":"last-prompt","uuid":"lp-min","parentUuid":null,"timestamp":"2026-01-01T00:00:09Z","sessionId":"s1","lastPrompt":{"text":"prompt"}}

@@ -1,0 +1,7 @@
+{"type":"attachment","uuid":"att-001","parentUuid":null,"timestamp":"2026-01-01T00:00:00Z","sessionId":"sess-1","attachment":{"name":"file.pdf","size":1024,"mimeType":"application/pdf"}}
+{"type":"custom-title","uuid":"ct-001","parentUuid":null,"timestamp":"2026-01-01T00:00:01Z","sessionId":"sess-1","customTitle":"My Custom Session"}
+{"type":"permission-mode","uuid":"pm-001","parentUuid":null,"timestamp":"2026-01-01T00:00:02Z","sessionId":"sess-1","permissionMode":"allow"}
+{"type":"file-history-snapshot","uuid":"fhs-001","parentUuid":null,"timestamp":"2026-01-01T00:00:03Z","sessionId":"sess-1","snapshot":{"files":["a.py","b.py"]},"isSnapshotUpdate":true}
+{"type":"queue-operation","uuid":"qo-001","parentUuid":null,"timestamp":"2026-01-01T00:00:04Z","sessionId":"sess-1","operation":"append","content":{"data":"test"}}
+{"type":"agent-name","uuid":"an-001","parentUuid":null,"timestamp":"2026-01-01T00:00:05Z","sessionId":"sess-1","agentName":"Claude"}
+{"type":"last-prompt","uuid":"lp-001","parentUuid":null,"timestamp":"2026-01-01T00:00:06Z","sessionId":"sess-1","lastPrompt":{"type":"text","text":"Summarize this"}}

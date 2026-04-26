@@ -22,7 +22,7 @@
     "ASM-004: Runtime environment supports file system change notification mechanisms (watchdog/inotify or equivalent) — if not supported, deferred requirement FR-007 will be unavailable"
   ],
   "required_configs": [],
-  "current": {"feature_id": 1, "phase": "tdd"},
+  "current": {"feature_id": 1, "phase": "st"},
   "features": [
     {
       "id": 1,

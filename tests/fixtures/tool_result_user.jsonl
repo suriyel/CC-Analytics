@@ -1,0 +1,1 @@
+{"type":"user","uuid":"u-toolres","parentUuid":null,"timestamp":"2026-01-01T00:00:00Z","sessionId":"s1","cwd":"/home","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"tu-1","content":"command output","is_error":false}]}}

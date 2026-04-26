@@ -1,0 +1,7 @@
+{"type":"attachment","uuid":"att-nofield","parentUuid":null,"timestamp":"2026-01-01T00:00:00Z","sessionId":"s1"}
+{"type":"custom-title","uuid":"ct-nofield","parentUuid":null,"timestamp":"2026-01-01T00:00:01Z","sessionId":"s1"}
+{"type":"permission-mode","uuid":"pm-nofield","parentUuid":null,"timestamp":"2026-01-01T00:00:02Z","sessionId":"s1"}
+{"type":"file-history-snapshot","uuid":"fhs-nofield","parentUuid":null,"timestamp":"2026-01-01T00:00:03Z","sessionId":"s1"}
+{"type":"queue-operation","uuid":"qo-nofield","parentUuid":null,"timestamp":"2026-01-01T00:00:04Z","sessionId":"s1"}
+{"type":"agent-name","uuid":"an-nofield","parentUuid":null,"timestamp":"2026-01-01T00:00:05Z","sessionId":"s1"}
+{"type":"last-prompt","uuid":"lp-nofield","parentUuid":null,"timestamp":"2026-01-01T00:00:06Z","sessionId":"s1"}

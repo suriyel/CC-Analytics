@@ -1,0 +1,5 @@
+{"type":"user","uuid":"u1","parentUuid":null,"timestamp":"2026-01-01T00:00:00Z","sessionId":"s1","cwd":"/home","message":{"role":"user","content":"hello"}}
+
+{"type":"assistant","uuid":"a1","parentUuid":"u1","timestamp":"2026-01-01T00:00:01Z","sessionId":"s1","message":{"role":"assistant","content":[{"type":"text","text":"Hi"}]}}
+
+{"type":"system","uuid":"sys1","parentUuid":null,"timestamp":"2026-01-01T00:00:02Z","sessionId":"s1","subtype":"init","level":"info","content":"session started"}

@@ -1,0 +1,1 @@
+{"type":"assistant","uuid":"a-blocks","parentUuid":null,"timestamp":"2026-01-01T00:00:00Z","sessionId":"s1","requestId":"req-blocks","message":{"role":"assistant","content":[{"type":"text","text":"Hello"},{"type":"thinking","thinking":"I need to..."},{"type":"tool_use","id":"tool-1","name":"bash","input":{"command":"echo hi"}},{"type":"unknown_block_type","some":"data"}]}}
