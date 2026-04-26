@@ -258,3 +258,13 @@
 - Refactor: mypy --strict 0 violations; cached SubagentResolver, simplified tree default factory; 426 tests still green
 - Quality: line=97.4%, branch=88.7%, srs_trace_coverage=OK (FR-006 covered)
 - current.phase: tdd → st
+
+---
+
+### Feature #4: Sub-agent recursive parsing — PASS
+- Completed: 2026-04-27
+- TDD: green ✓
+- Quality Gates: 97.4% line, 88.7% branch
+- Feature-ST: 17 cases, all PASS
+- Inline Check: PASS (P2: 5/5 methods, T2: 17/17 tests, D3: OK, ATS Category: OK, §4: 7 files 0 violations)
+- Git: eef13f4 st: feature #4 sub-agent-recursive-parsing — 17 ST cases pass, inline check green

@@ -22,7 +22,7 @@
     "ASM-004: Runtime environment supports file system change notification mechanisms (watchdog/inotify or equivalent) — if not supported, deferred requirement FR-007 will be unavailable"
   ],
   "required_configs": [],
-  "current": {"feature_id": 4, "phase": "st"},
+  "current": null,
   "features": [
     {
       "id": 1,
@@ -127,8 +127,11 @@
       "title": "Sub-agent recursive parsing",
       "description": "Detect and parse subagents/ subdirectory of a session directory, recursively parsing each sub-agent session file and associating meta information. Covers FR-006.",
       "priority": "medium",
-      "status": "failing",
+      "status": "passing",
       "ui": false,
+      "git_sha": "eef13f4",
+      "st_case_path": "docs/test-cases/feature-4-sub-agent-recursive-parsing.md",
+      "st_case_count": 17,
       "srs_trace": [
         "FR-006"
       ],

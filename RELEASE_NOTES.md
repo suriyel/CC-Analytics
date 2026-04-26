@@ -8,6 +8,7 @@
 - Feature #3: Incremental append parsing — parse only newly appended lines from previously parsed session files, tracking byte offset and file size, detect non-append modifications triggering full re-parse (22 ST cases, 56 test methods, 93%/93% coverage)
 - Feature #5: Memory efficiency (NFR-001) — peak memory <= 1 GB when parsing 100K+ line JSONL files; raw_json field emptied to eliminate per-message dict copies (13 ST cases, 20 UT, 97.8%/86.2% coverage)
 - Feature #6: Parse reliability (NFR-002) — valid line parse completion rate >= 99.9% verified via fault injection; truncated line fault tolerance with warning logging (12 ST cases, 39 UT, 97.8%/88.8% coverage)
+- Feature #4: Sub-agent recursive parsing — detect and recursively parse subagents/ subdirectory, associate .meta.json metadata, nested sub-agent support, corrupted file skip with warning (17 ST cases, 53 UT, 96%/96% coverage)
 - Initial project scaffold
 
 ### Changed
