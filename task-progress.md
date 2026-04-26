@@ -158,4 +158,16 @@
 - Assumptions: 0
 - current.phase: design → tdd
 
+### Session 10 — Feature #5 TDD (2026-04-26)
+
+**Target Feature**: #5 — Memory efficiency (NFR-001)
+
+**TDD Result**:
+- Red: 20 tests written, categories=FUNC/happy(5)+regression(6)+error(2)+BNDRY/edge(3)+PERF/memory(4), negative_ratio=0.45, 15 FAILED as expected
+- Green: 20 tests PASS after minimal implementation (models.py: dict(raw)→{}); full regression 334 passed
+- Design alignment: §4=matches, §6=matches, §8=matches; drift=none
+- Refactor: mypy --strict 0 violations; removed unused _COMMON_FIELDS; 334 tests still green
+- Quality: line=97.8%, branch=86.2%, srs_trace_coverage=OK (NFR-001 covered)
+- current.phase: tdd → st
+
 ---

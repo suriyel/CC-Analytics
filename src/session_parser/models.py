@@ -146,15 +146,6 @@ def _parse_content_blocks(
 # Base message — common field extraction
 # ---------------------------------------------------------------------------
 
-# JSON key → Python attribute name for the 5 common fields shared by all messages.
-_COMMON_FIELDS: dict[str, str] = {
-    "uuid": "uuid",
-    "parentUuid": "parent_uuid",
-    "timestamp": "timestamp",
-    "sessionId": "session_id",
-}
-
-
 def _extract_common_kwargs(raw: dict[str, Any]) -> dict[str, Any]:
     """Extract the common fields shared by all message types."""
     return {
@@ -162,7 +153,7 @@ def _extract_common_kwargs(raw: dict[str, Any]) -> dict[str, Any]:
         "parent_uuid": raw.get("parentUuid"),
         "timestamp": raw.get("timestamp"),
         "session_id": raw.get("sessionId"),
-        "raw_json": dict(raw),
+        "raw_json": {},
     }
 
 
