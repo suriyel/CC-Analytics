@@ -223,3 +223,21 @@
 - Feature-ST: 12 cases, all PASS
 - Inline Check: PASS (P2: 2/2 methods, T2: 39/39 tests, D3: OK, ATS Category: 3/3, §4: 1 file 0 violations)
 - Git: 8bfc647 st: feature #6 parse-reliability — 12 ST cases pass, inline check green
+
+---
+
+### Session 15 — Feature #4 Design (2026-04-26)
+
+**Target Feature**: #4 — Sub-agent recursive parsing (FR-006)
+- Design §2.4: lines 181–204 of docs/plans/2026-04-26-session-parser-design.md
+- SRS section: FR-006 (L172–181)
+- ATS: §2 FR-006 rows (L41–45, 5 scenarios)
+- env-guide: skipped (no check_env_guide_approval.py)
+
+**Design Result**:
+- Design: DONE (docs/features/4-sub-agent-recursive-parsing.md)
+- Test Inventory: 17 rows (FUNC, BNDRY, INTG), negative ratio 76.5%
+- Interface contracts: IAPI-006 (Provider), IAPI-001/IAPI-005 (Consumer)
+- Existing Code Reuse: 4 symbols (SessionParser.parse, MessageTree.build, ParseResult/ParseWarning, logging.warning pattern)
+- Assumptions: 0
+- current.phase: design → tdd
