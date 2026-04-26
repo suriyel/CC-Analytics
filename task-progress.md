@@ -128,4 +128,16 @@
 - Quality: line=96.6%, branch=82.1%, srs_trace_coverage=OK (FR-008 covered)
 - current.phase: tdd → st
 
+### Session 8 — Feature #3 ST (2026-04-26)
 
+**Target Feature**: #3 — Incremental append parsing
+
+### Feature #3: Incremental append parsing — PASS
+- Completed: 2026-04-26
+- TDD: green ✓
+- Quality Gates: 96.6% line, 82.1% branch
+- Feature-ST: 22 cases, all PASS
+- Inline Check: PASS (P2: 7/7 methods, T2: 22/22 tests, D3: OK, ATS Category: OK, §4: 2 files 0 violations)
+- Git: 74eba12 st: feature #3 incremental-append-parsing — 22 ST cases pass, inline check green
+
+---
