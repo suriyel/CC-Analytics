@@ -47,3 +47,13 @@
 - Quality: line=96%, branch=85%, srs_trace_coverage=OK (FR-001/FR-002/FR-004/FR-009/FR-010 all covered)
 - current.phase: tdd → st
 
+### Feature #1: JSONL parsing and message type modeling — PASS
+- Completed: 2026-04-26
+- TDD: green ✓
+- Quality Gates: 96% line, 85% branch
+- Feature-ST: 28 cases, all PASS
+- Inline Check: PASS (P2: 6/6 methods, T2: 97/38 tests, D3: OK, ATS Category: OK, §4: 1 file 0 violations)
+- Git: ed31e35 st: feature #1 jsonl-parsing — 28 ST cases pass, inline check green
+
+---
+
