@@ -19,3 +19,19 @@
 **Tech stack**: Python >=3.12, pytest >=8.0, mypy >=1.10, zero deps
 **Environment**: venv, init.sh verified, pytest collecting 0 (expected)
 
+### Session 1 — Feature #1 Design (2026-04-26)
+
+**Target Feature**: #1 — JSONL parsing and message type modeling (FR-001, FR-002, FR-004, FR-009, FR-010)
+- Design §2.1: lines 94–132 of docs/plans/2026-04-26-session-parser-design.md
+- SRS sections: FR-001 (L110–118), FR-002a (L120–130), FR-002b (L132–146), FR-004 (L160–170), FR-009 (L192–199), FR-010 (L201–208)
+- ATS: §2 FR-001/FR-002a/FR-002b/FR-004/FR-009/FR-010 rows
+- env-guide: approved (Suriyel, 2026-04-26)
+
+**Design Result**:
+- Design: DONE (docs/features/1-jsonl-parsing-and-message-type-modeling.md)
+- Test Inventory: 38 rows (FUNC, BNDRY, PERF)
+- Negative test ratio: 42.1%
+- Interface contracts: IAPI-001, IAPI-003, IAPI-004 (Provider)
+- Assumptions: 0
+- current.phase: design → tdd
+

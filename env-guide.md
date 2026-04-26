@@ -1,8 +1,8 @@
 ---
 version: 1.0
-approved_by: null
-approved_date: null
-approved_sections: []
+approved_by: Suriyel
+approved_date: 2026-04-26T23:59:00+08:00
+approved_sections: ["§3", "§4"]
 ---
 
 # env-guide.md -- 环境契约（单一事实源）
