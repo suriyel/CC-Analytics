@@ -268,3 +268,21 @@
 - Feature-ST: 17 cases, all PASS
 - Inline Check: PASS (P2: 5/5 methods, T2: 17/17 tests, D3: OK, ATS Category: OK, §4: 7 files 0 violations)
 - Git: eef13f4 st: feature #4 sub-agent-recursive-parsing — 17 ST cases pass, inline check green
+
+---
+
+### Session 17 — Feature #7 Design (2026-04-27)
+
+**Target Feature**: #7 — Type annotation and documentation completeness (NFR-003)
+- Design: no pre-existing §2.7 — new section created
+- SRS section: NFR-003 (L299)
+- ATS: §2 NFR-003 row (L57, FUNC+BNDRY categories)
+- env-guide: skipped (no check_env_guide_approval.py)
+
+**Design Result**:
+- Design: DONE (docs/features/7-type-annotation-and-documentation-comple.md)
+- Test Inventory: 13 rows (FUNC, BNDRY), negative ratio 53.8%
+- Interface contracts: no new public API — cross-cutting NFR validation layer
+- Existing Code Reuse: 3 symbols (ast.parse/walk/get_docstring, mypy.ini, __future__ annotations)
+- Assumptions: 0
+- current.phase: design → tdd
