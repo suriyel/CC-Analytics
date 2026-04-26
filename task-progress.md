@@ -241,3 +241,20 @@
 - Existing Code Reuse: 4 symbols (SessionParser.parse, MessageTree.build, ParseResult/ParseWarning, logging.warning pattern)
 - Assumptions: 0
 - current.phase: design → tdd
+
+### Session 16 — Feature #4 TDD (2026-04-27)
+
+**Target Feature**: #4 — Sub-agent recursive parsing (FR-006)
+- Design: docs/features/4-sub-agent-recursive-parsing.md
+- SRS section: FR-006 (L172–181)
+- ATS: §2 FR-006 rows (5 scenarios)
+- env-guide: skipped (no check_env_guide_approval.py)
+- Smoke test: 373 tests PASSED
+
+**TDD Result**:
+- Red: 53 tests written, categories=FUNC/happy(13)+error(6)+BNDRY/*(21)+INTG/integration(4)+DataModel(9), negative_ratio=0.509, all FAILED
+- Green: 53 tests PASS after minimal implementation (subagent.py, parser.py modified); full regression 426 passed
+- Design alignment: §4=matches, §6=matches, §8=matches; drift=none
+- Refactor: mypy --strict 0 violations; cached SubagentResolver, simplified tree default factory; 426 tests still green
+- Quality: line=97.4%, branch=88.7%, srs_trace_coverage=OK (FR-006 covered)
+- current.phase: tdd → st

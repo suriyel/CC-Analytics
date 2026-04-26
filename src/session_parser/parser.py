@@ -6,7 +6,7 @@ Provides SessionParser.parse(path) returning ParseResult per Feature #1 design.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from session_parser.models import (
     ParseResult,
@@ -16,6 +16,9 @@ from session_parser.models import (
     create_default_registry,
 )
 from session_parser.reader import JsonlReader
+
+if TYPE_CHECKING:
+    from session_parser.subagent import SubagentResolver, SubagentSession
 
 
 class SessionParser:
@@ -28,6 +31,8 @@ class SessionParser:
     def __init__(self, type_registry: TypeRegistry | None = None) -> None:
         self._registry = type_registry if type_registry is not None else create_default_registry()
         self._reader = JsonlReader(type_registry=self._registry)
+        self._session_dir: Path | None = None
+        self._subagent_resolver: SubagentResolver | None = None
 
     def parse(self, path: str | Path) -> ParseResult:
         """Parse a JSONL session file.
@@ -40,6 +45,9 @@ class SessionParser:
         if not str(path) or not p.is_file():
             if not p.exists() or p.is_dir():
                 raise FileNotFoundError(f"No such file: {path}")
+
+        # Track session_dir for subagent resolution (Feature #4, IAPI-006)
+        self._session_dir = p.parent
 
         messages: list[Any] = []
         warnings: list[ParseWarning] = []
@@ -79,3 +87,19 @@ class SessionParser:
             warnings=warnings,
             line_count=line_count,
         )
+
+    @property
+    def subagents(self) -> list[SubagentSession]:
+        """Return sub-agent sessions for the last parsed session (IAPI-006).
+
+        Requires ``parse()`` to have been called first.  Returns an empty
+        list when ``parse()`` has not been called.
+        """
+        if self._session_dir is None:
+            return []
+
+        from session_parser.subagent import SubagentResolver
+
+        if self._subagent_resolver is None:
+            self._subagent_resolver = SubagentResolver()
+        return self._subagent_resolver.resolve(self._session_dir)
