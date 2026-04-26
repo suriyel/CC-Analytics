@@ -116,5 +116,16 @@
 - Assumptions: 0
 - current.phase: design → tdd
 
+### Session 7 — Feature #3 TDD (2026-04-26)
+
+**Target Feature**: #3 — Incremental append parsing
+
+**TDD Result**:
+- Red: 55 tests written, categories=FUNC/happy+error, BNDRY/edge, PERF/throughput, negative_ratio=0.436, all FAILED
+- Green: 55 tests PASS after minimal implementation (incremental.py); full regression 258 passed
+- Design alignment: §4=matches, §6=matches, §8=matches; drift=none
+- Refactor: mypy --strict 0 violations; 258 tests still green
+- Quality: line=96.6%, branch=82.1%, srs_trace_coverage=OK (FR-008 covered)
+- current.phase: tdd → st
 
 
