@@ -313,3 +313,33 @@
 - Feature-ST: 39 cases, all PASS
 - Inline Check: PASS (P2: 2/2 methods, T2: 13/13 tests, D3: OK, ATS Category: OK, §4: 2 files 0 violations)
 - Git: 03fca7e st: feature #7 type-annotation-docs — 39 ST cases pass, inline check green
+
+---
+
+### Session 19 — System Testing (2026-04-27)
+
+**Phase**: System Test — all 7 features passing
+
+**Regression**: 484 UT+ST tests all pass (0 failures). Line 96%, branch ~91%.
+**Integration**: 7 cross-feature boundary tests [Real] — all PASS.
+  - F1→F2: 3 tests (parse→tree)
+  - F1→F3: 2 tests (parse→incremental)
+  - F1+F2→F4: 2 tests (parse+tree→subagent)
+**E2E Smoke**: 3 full-pipeline scenarios [Real, no mocks] — all PASS.
+**Performance**: NFR-001 (mem ≤1GB) PASS, NFR-002 (≥99.9%) PASS.
+**NFR-003**: mypy --strict 0 errors, docstring 100%.
+**Exploratory**: 3 charters → 6 Minor/Cosmetic findings, 0 Critical/Major.
+**ATS Compliance**: check_ats_coverage.py --strict exit 0.
+**Verdict**: Conditional-Go.
+**Artifacts**:
+- ST Plan: docs/plans/2026-04-27-st-plan.md
+- ST Report: docs/plans/2026-04-27-st-report.md
+- Integration tests: tests/st/test_system_integration.py
+- Git: 8e41697 st: system testing — 494 tests pass, 0 failures, Go verdict
+
+### Session 20 — Finalize (2026-04-27)
+
+**Examples**: PASS — 3 scenarios, 4 features covered, 3 NFR skipped (internal).
+- examples/01-quick-start.py: Quick start — parse, inspect, build tree
+- examples/02-incremental-monitoring.py: Incremental session monitoring
+- examples/03-subagent-analysis.py: Sub-agent session analysis

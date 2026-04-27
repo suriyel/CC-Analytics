@@ -18,6 +18,22 @@
 ### Fixed
 - (none yet)
 
+### System Testing
+- **ST Verdict: Conditional-Go** (2026-04-27) — 494 tests pass (0 failures), line 96% / branch ~91% coverage
+  - Regression: 484 UT+ST all pass
+  - Integration: 7 cross-feature boundary tests (Real)
+  - E2E smoke: 3 full-pipeline scenarios (Real, no mocks)
+  - Performance: NFR-001 (mem ≤1GB) PASS, NFR-002 (parse rate ≥99.9%) PASS
+  - NFR-003: mypy --strict 0 errors, docstring 100%
+  - Exploratory: 6 Minor/Cosmetic findings deferred, 0 Critical/Major
+  - Full report: docs/plans/2026-04-27-st-report.md
+
+### Examples
+- Added `examples/` with 3 scenario-based usage examples covering Features 1-4
+  - 01-quick-start.py: Parse JSONL, inspect messages, build tree
+  - 02-incremental-monitoring.py: Monitor active sessions with IncrementalSessionParser
+  - 03-subagent-analysis.py: Parse and inspect sub-agent sessions
+
 ---
 
 _Format: [Keep a Changelog](https://keepachangelog.com/) — Updated after every git commit._
