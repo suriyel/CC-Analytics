@@ -20,7 +20,7 @@
 
 ### 用例编号
 
-ST-FUNC-007-A-001
+ST-FUNC-007-001
 
 ### 关联需求
 
@@ -64,7 +64,7 @@ NFR-003 AC-1, Test Inventory A (FUNC/happy)
 
 ### 用例编号
 
-ST-FUNC-007-B-001
+ST-FUNC-007-002
 
 ### 关联需求
 
@@ -114,7 +114,7 @@ NFR-003 AC-2, Test Inventory B (FUNC/happy)
 
 ### 用例编号
 
-ST-FUNC-007-C-001
+ST-FUNC-007-003
 
 ### 关联需求
 
@@ -160,7 +160,7 @@ Test Inventory C (FUNC/error), NFR-003 AC-2
 
 ### 用例编号
 
-ST-FUNC-007-C-002
+ST-FUNC-007-004
 
 ### 关联需求
 
@@ -200,7 +200,7 @@ Test Inventory C (FUNC/error)
 
 ### 用例编号
 
-ST-FUNC-007-C-003
+ST-FUNC-007-005
 
 ### 关联需求
 
@@ -238,7 +238,7 @@ Test Inventory C (FUNC/error)
 
 ### 用例编号
 
-ST-FUNC-007-D-001
+ST-FUNC-007-006
 
 ### 关联需求
 
@@ -282,7 +282,7 @@ Test Inventory D (FUNC/error)
 
 ### 用例编号
 
-ST-BNDRY-007-E-001
+ST-BNDRY-007-001
 
 ### 关联需求
 
@@ -322,7 +322,7 @@ Test Inventory E (BNDRY/edge)
 
 ### 用例编号
 
-ST-BNDRY-007-F-001
+ST-BNDRY-007-002
 
 ### 关联需求
 
@@ -361,7 +361,7 @@ Test Inventory F (BNDRY/edge)
 
 ### 用例编号
 
-ST-BNDRY-007-G-001
+ST-BNDRY-007-003
 
 ### 关联需求
 
@@ -403,7 +403,7 @@ Test Inventory G (BNDRY/edge)
 
 ### 用例编号
 
-ST-BNDRY-007-H-001
+ST-BNDRY-007-004
 
 ### 关联需求
 
@@ -445,7 +445,7 @@ Test Inventory H (BNDRY/edge)
 
 ### 用例编号
 
-ST-FUNC-007-I-001
+ST-FUNC-007-007
 
 ### 关联需求
 
@@ -482,7 +482,7 @@ Test Inventory I (FUNC/happy), NFR-003 AC-2
 
 ### 用例编号
 
-ST-FUNC-007-J-001
+ST-FUNC-007-008
 
 ### 关联需求
 
@@ -521,7 +521,7 @@ Test Inventory J (FUNC/happy), NFR-003 AC-2
 
 ### 用例编号
 
-ST-BNDRY-007-K-001
+ST-BNDRY-007-005
 
 ### 关联需求
 
@@ -560,7 +560,7 @@ Test Inventory K (BNDRY/edge)
 
 ### 用例编号
 
-ST-FUNC-007-L-001
+ST-FUNC-007-009
 
 ### 关联需求
 
@@ -602,7 +602,7 @@ Test Inventory L (FUNC/error)
 
 ### 用例编号
 
-ST-FUNC-007-M-001
+ST-FUNC-007-010
 
 ### 关联需求
 
@@ -642,7 +642,7 @@ Test Inventory M (FUNC/happy), NFR-003 AC-1
 
 ### 用例编号
 
-ST-CROSS-007-001
+ST-FUNC-007-011
 
 ### 关联需求
 
@@ -679,7 +679,7 @@ NFR-003 AC-1, AC-2
 
 ### 用例编号
 
-ST-CROSS-007-002
+ST-FUNC-007-012
 
 ### 关联需求
 
